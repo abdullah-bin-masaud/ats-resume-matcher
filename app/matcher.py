@@ -35,7 +35,9 @@ def _pattern(term: str) -> re.Pattern:
 
 
 _PATTERNS = {t: _pattern(t) for t in VOCAB}
-_GO = re.compile(r"\bgolang\b|\bgo\b(?=[ ,/)]*(developer|engineer|language|programming|,|/|\)))", re.I)
+# "Go" the language: "golang" anywhere, or a capitalised "Go" in a list of languages / next to a role word.
+_GO = re.compile(r"(?i:\bgolang\b)|\bGo\b(?=\s*[,/]\s*[A-Z]|\s+(?:developer|engineer|language|programming|services))"
+                 r"|(?<=[,/] )Go\b|(?<=[,/])Go\b")
 
 
 def find_skills(text: str) -> list[str]:
