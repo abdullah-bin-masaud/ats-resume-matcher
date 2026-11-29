@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ATS Resume Matcher</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 860px; margin: 32px auto; padding: 0 16px; color: #1c2430; }
+    h1 { margin-bottom: 4px; } p.sub { color: #5a6573; margin-top: 0; }
+    textarea { width: 100%; min-height: 180px; padding: 10px; border: 1px solid #ccd3dc; border-radius: 8px; font: inherit; }
+    .row { display: flex; gap: 12px; align-items: center; margin: 12px 0; flex-wrap: wrap; }
+    button { background: #1f6feb; color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font: inherit; cursor: pointer; }
+    .score { font-size: 48px; font-weight: 700; }
+    .chip { display: inline-block; padding: 3px 10px; border-radius: 999px; margin: 3px; font-size: 14px; }
+    .ok { background: #dcfce7; } .miss { background: #fee2e2; } .nice { background: #fef3c7; }
+  </style>
+</head>
+<body>
+  <h1>ATS Resume Matcher</h1>
+  <p class="sub">Paste a job description and upload your resume (PDF) to see how an applicant tracking system would rank it.</p>
+  <form id="f">
+    <textarea name="job_text" placeholder="Paste the job description here" required></textarea>
+    <div class="row"><input type="file" name="resume" accept="application/pdf" required><button>Check match</button></div>
+  </form>
+  <div id="out"></div>
+<script>
+document.getElementById('f').onsubmit = async (e) => {
+  e.preventDefault();
+  const r = await fetch('/api/match', { method: 'POST', body: new FormData(e.target) });
+  const d = await r.json();
+  const out = document.getElementById('out');
+  if (d.error) { out.textContent = d.error; return; }
+  const chips = (a, c) => a.map(s => `<span class="chip ${c}">${s}</span>`).join('') || '<i>none</i>';
+  out.innerHTML = `<div class="score">${d.score}%</div><p>Verdict: <b>${d.verdict}</b></p>
+    <h3>Matched</h3>${chips(d.matched, 'ok')}<h3>Missing (required)</h3>${chips(d.missing_must, 'miss')}
+    <h3>Missing (nice to have)</h3>${chips(d.missing_nice, 'nice')}
+    <h3>Tips</h3><ul>${d.tips.map(t => `<li>${t}</li>`).join('')}</ul>`;
+};
+</script>
+</body>
+</html>
