@@ -44,3 +44,19 @@ app/matcher.py      skill vocabulary, requirement extraction, scoring
 app/templates/      single-page UI
 tests/              pytest unit + API tests
 ```
+
+## Testing
+```bash
+pytest -q        # 5 tests
+```
+They cover required vs nice-to-have extraction, false matches on short words, scoring and gaps, the JSON API
+with input validation, and the health check. CI runs them on every push.
+
+## Limitations
+- Skills come from a fixed vocabulary, so skills outside it are not detected.
+- Matching is keyword-based: it does not understand synonyms it was not given or judge how strong the
+  experience is.
+- Scanned (image-only) PDFs have no text layer and are not supported.
+
+## License
+MIT
